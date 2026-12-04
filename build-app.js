@@ -227,6 +227,24 @@ const { IconIcns } = require("@shockpkg/icon-encoder");
     await fs.writeFile(targetIcns, icns.encode());
   }
 
+  // 注入菜单的 dylib（Neutralino 运行时不建 NSMenu，⌘Q/⌘W 都不生效）
+  const menuDylib = path.resolve(
+    process.cwd(),
+    "tools/menu-inject/libYaaglMenu.dylib"
+  );
+  if (fs.existsSync(menuDylib)) {
+    await fs.copy(
+      menuDylib,
+      path.resolve(
+        process.cwd(),
+        `${appDistributionName}.app`,
+        "Contents",
+        "Resources",
+        "libYaaglMenu.dylib"
+      )
+    );
+  }
+
   // create an empty icon file in the app folder
   // await fs.ensureFile(
   //   path.resolve(process.cwd(), `${appDistributionName}.app`, "Icon")
@@ -249,6 +267,7 @@ mkdir -p "$APST_DIR"
 CONTENTS_DIR="$(dirname "$SCRIPT_DIR")"
 rsync -rlptu "$CONTENTS_DIR/Resources/." "$APST_DIR"
 cd "$APST_DIR"
+export DYLD_INSERT_LIBRARIES="$CONTENTS_DIR/Resources/libYaaglMenu.dylib"
 PATH_LAUNCH="$(dirname "$CONTENTS_DIR")" exec "$SCRIPT_DIR/${appname}" --path="$APST_DIR"`
   );
 
