@@ -1,4 +1,5 @@
 import { openDir, fatal, open } from "@utils";
+import { restartAudioService } from "../utils/audio-recovery";
 import {
   Box,
   Button,
@@ -351,6 +352,18 @@ export async function createLauncher({
                     {statusText()}
                   </h3>
                   <Show when={statusText() === locale.get("GAME_RUNNING")}>
+                    <Button
+                      size="xs"
+                      colorScheme="warning"
+                      borderRadius={8}
+                      flexShrink={0}
+                      mr="6px"
+                      onClick={() =>
+                        restartAudioService().catch(() => undefined)
+                      }
+                    >
+                      {locale.get("FIX_AUDIO")}
+                    </Button>
                     <Button
                       size="xs"
                       colorScheme="danger"

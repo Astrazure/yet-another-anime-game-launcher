@@ -164,6 +164,7 @@ export const fr_FR: typeof zh_CN = {
   SETUP_CUSTOM: "Paramètres personnalisés",
   SETUP_CONTINUE: "Continuer",
   FORCE_CLOSE: "Forcer la fermeture",
+  FIX_AUDIO: "Restart Audio Service",
   SETTING_DXMT_MAX_FRAMERATE:
     "Taux de rafraîchissement du moniteur personnalisé (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:

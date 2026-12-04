@@ -161,6 +161,7 @@ export const de_DE: typeof zh_CN = {
   SETUP_CUSTOM: "Benutzerdefinierte Einstellungen",
   SETUP_CONTINUE: "Weiter",
   FORCE_CLOSE: "Beenden erzwingen",
+  FIX_AUDIO: "Restart Audio Service",
   SETTING_DXMT_MAX_FRAMERATE:
     "Benutzerdefinierte Monitor-Bildwiederholfrequenz (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
