@@ -82,8 +82,16 @@ def write_icns(image: Image.Image, out_path: str):
 if __name__ == "__main__":
     src = sys.argv[1]
     out = sys.argv[2]
-    crop = float(sys.argv[3]) if len(sys.argv) > 3 else 0.125
+    crop = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
     icon = build(src, crop)
     icon.save(os.path.splitext(out)[0] + "-preview.png")
     write_icns(icon, out)
-    print(f"wrote {out}")
+
+    # Neutralino 运行时会用 modes.window.icon 这张 PNG 覆盖 Dock 图标，
+    # 所以它也必须是套好圆角的版本，否则运行时又变回方块。
+    png_512 = os.path.join(os.path.dirname(out), "Paimon.cr.png")
+    icon.resize((512, 512), Image.LANCZOS).save(png_512)
+    icon.resize((1024, 1024), Image.LANCZOS).save(
+        os.path.join(os.path.dirname(out), "Paimon.cr@2x.png")
+    )
+    print(f"wrote {out} and window icon PNGs")
