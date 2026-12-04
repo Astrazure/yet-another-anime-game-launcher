@@ -331,9 +331,9 @@ PATH_LAUNCH="$(dirname "$CONTENTS_DIR")" exec "$SCRIPT_DIR/${appname}" --path="$
         <key>CFBundleIdentifier</key>
         <string>${bundleId}</string>
         <key>CFBundleName</key>
-        <string>${config.modes.window.title}</string>
+        <string>${appname}</string>
         <key>CFBundleDisplayName</key>
-        <string>${config.modes.window.title}</string>
+        <string>${appname}</string>
         <key>CFBundlePackageType</key>
         <string>APPL</string>
         <key>CFBundleVersion</key>
