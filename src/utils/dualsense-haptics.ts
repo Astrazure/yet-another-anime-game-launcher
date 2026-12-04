@@ -22,6 +22,10 @@ import { Wine } from "../wine";
 
 const RENDER_KEY =
   "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render";
+const CAPTURE_KEY =
+  "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Capture";
+const DRIVER_DEVICES_KEY =
+  "HKCU\\Software\\Wine\\Drivers\\winecoreaudio.drv\\devices";
 
 const PKEY_DEVICE_DESC = "{A45C254E-DF1C-4EFD-8020-67D146A850E0},2";
 const PKEY_CONTAINER_ID = "{8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C},2";
@@ -85,6 +89,85 @@ async function reg(wine: Wine, ...args: string[]) {
   return await wine.exec("C:\\windows\\system32\\reg.exe", args);
 }
 
+function bytesToGuid(hex: string): string | null {
+  const bytes = (hex.match(/[0-9a-fA-F]{2}/g) || []).map(b => parseInt(b, 16));
+  if (bytes.length < 16) return null;
+  const hex2 = (n: number) => n.toString(16).padStart(2, "0");
+  const d1 = bytes
+    .slice(0, 4)
+    .reverse()
+    .map(hex2)
+    .join("");
+  const d2 = bytes
+    .slice(4, 6)
+    .reverse()
+    .map(hex2)
+    .join("");
+  const d3 = bytes
+    .slice(6, 8)
+    .reverse()
+    .map(hex2)
+    .join("");
+  const d4 = bytes.slice(8, 10).map(hex2).join("");
+  const d5 = bytes.slice(10, 16).map(hex2).join("");
+  return `{${d1}-${d2}-${d3}-${d4}-${d5}}`.toLowerCase();
+}
+
+/** 收集当前真实存在的音频端点 GUID（渲染 + 采集） */
+async function existingEndpointGuids(wine: Wine) {
+  const guids = new Set<string>();
+  for (const key of [RENDER_KEY, CAPTURE_KEY]) {
+    try {
+      const { stdOut } = await reg(wine, "query", key, "/s");
+      for (const m of stdOut.matchAll(/\\(Render|Capture)\\(\{[0-9a-fA-F-]+\})/g))
+        guids.add(m[2].toLowerCase());
+    } catch {
+      // 没有采集设备时 query 会失败，忽略
+    }
+  }
+  return guids;
+}
+
+/**
+ * 清理 winecoreaudio 的设备 GUID 映射里已经失效的项。
+ * Wine 按 CoreAudio 设备名缓存 GUID，双感的名字带 USB location，
+ * 每换一次口就多一条永久残留的映射。只处理手柄相关的，不动别的音频设备。
+ */
+async function pruneStaleMappings(wine: Wine, guids: Set<string>) {
+  let removed = 0;
+  try {
+    const { stdOut } = await reg(wine, "query", DRIVER_DEVICES_KEY, "/s");
+    let key = "";
+    let guid: string | null = null;
+
+    const flush = async () => {
+      if (!key) return;
+      const name = key.slice(key.lastIndexOf("\\") + 1).toLowerCase();
+      const isGamepad = NAME_MATCHERS.some(m => name.includes(m));
+      if (isGamepad && (!guid || !guids.has(guid))) {
+        await reg(wine, "delete", key, "/f");
+        removed++;
+        await log(`DualSense haptics: removed stale mapping ${name}`);
+      }
+    };
+
+    for (const line of stdOut.split(/\r?\n/)) {
+      if (line.startsWith("HKEY_")) {
+        await flush();
+        key = line.trim();
+        guid = null;
+        continue;
+      }
+      const m = line.trim().match(/^guid\s+REG_BINARY\s+([0-9a-fA-F]+)$/);
+      if (m) guid = bytesToGuid(m[1]);
+    }
+    await flush();
+  } catch {
+    // 没有映射键时忽略
+  }
+  return removed;
+}
+
 /** 清掉不在线的同类端点（换 USB 口后留下的死键），返回清理数量 */
 async function pruneStaleEndpoints(wine: Wine, endpoints: Endpoint[]) {
   let removed = 0;
@@ -131,6 +214,8 @@ export async function applyDualSenseHaptics(wine: Wine): Promise<boolean> {
       if (!ep.online) continue;
       if (await patchEndpoint(wine, ep)) patched++;
     }
+
+    await pruneStaleMappings(wine, await existingEndpointGuids(wine));
     return patched > 0 || endpoints.some(e => e.online);
   } catch (e) {
     await log(`DualSense haptics: failed (${e})`);
