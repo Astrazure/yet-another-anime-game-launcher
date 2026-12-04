@@ -212,17 +212,20 @@ const { IconIcns } = require("@shockpkg/icon-encoder");
     // icns.addFromPng(iconFile, ['ic10'], raw);
     // icns.addFromPng(iconFile, ['ic11'], raw);
   }
-  // save icns file
-  await fs.writeFile(
-    path.resolve(
-      process.cwd(),
-      `${appDistributionName}.app`,
-      "Contents",
-      "Resources",
-      "icon.icns"
-    ),
-    icns.encode()
+  // save icns file：优先用预生成好的、符合 macOS 网格规范的图标
+  const prebuiltIcns = path.resolve(process.cwd(), "src/icons/Yaagl.icns");
+  const targetIcns = path.resolve(
+    process.cwd(),
+    `${appDistributionName}.app`,
+    "Contents",
+    "Resources",
+    "icon.icns"
   );
+  if (fs.existsSync(prebuiltIcns)) {
+    await fs.copy(prebuiltIcns, targetIcns);
+  } else {
+    await fs.writeFile(targetIcns, icns.encode());
+  }
 
   // create an empty icon file in the app folder
   // await fs.ensureFile(
