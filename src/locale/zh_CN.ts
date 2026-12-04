@@ -153,6 +153,9 @@ export const zh_CN = {
   SETUP_CONTINUE: "继续并安装",
   FORCE_CLOSE: "强制关闭",
   FIX_AUDIO: "重启音频服务",
+  HAPTICS_OK: "手柄震动补丁：已生效",
+  HAPTICS_NO_DEVICE: "手柄震动补丁：未检测到手柄",
+  HAPTICS_FAILED: "手柄震动补丁：未生效",
   SETTING_DXMT_MAX_FRAMERATE: "自定义显示器刷新率 (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "如果高刷屏幕下帧率受限（如 144Hz 屏幕被锁 48 FPS），请启用并输入您的显示器刷新率（例如 144）。",

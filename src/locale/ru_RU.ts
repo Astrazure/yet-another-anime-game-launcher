@@ -161,6 +161,9 @@ export const ru_RU: typeof zh_CN = {
   SETUP_CONTINUE: "Продолжить",
   FORCE_CLOSE: "Принудительно закрыть",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE:
     "Пользовательская частота обновления монитора (Гц)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:

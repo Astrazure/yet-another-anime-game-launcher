@@ -1,6 +1,11 @@
 import { openDir, fatal, open } from "@utils";
 import { restartAudioService } from "../utils/audio-recovery";
 import {
+  hapticsState,
+  hapticsDetail,
+  refreshHaptics,
+} from "../utils/dualsense-haptics";
+import {
   Box,
   Button,
   ButtonGroup,
@@ -112,6 +117,9 @@ export async function createLauncher({
   channelClient: ChannelClient;
   onCheckUpdate: () => void;
 }) {
+  // 启动器一打开就先探一次，好让界面能提前显示补丁状态
+  refreshHaptics(wine).catch(() => undefined);
+
   async function reportError(error: unknown) {
     if (sophon)
       await Neutralino.os.showMessageBox("Error", String(error), "OK");
@@ -386,6 +394,28 @@ export async function createLauncher({
                     borderRadius={12}
                   ></ProgressIndicator>
                 </Progress>
+                <Show when={hapticsState() !== "idle"}>
+                  <div
+                    title={hapticsDetail()}
+                    style={{
+                      "margin-top": "8px",
+                      "font-size": "12px",
+                      color:
+                        hapticsState() === "applied"
+                          ? "#7ee787"
+                          : hapticsState() === "failed"
+                          ? "#ff7b72"
+                          : "#d29922",
+                      "text-shadow": "1px 1px 2px #0006",
+                    }}
+                  >
+                    {hapticsState() === "applied"
+                      ? locale.get("HAPTICS_OK")
+                      : hapticsState() === "failed"
+                      ? locale.get("HAPTICS_FAILED")
+                      : locale.get("HAPTICS_NO_DEVICE")}
+                  </div>
+                </Show>
               </Show>
             </Box>
             <Flex direction="column" gap="$2" flexShrink={0}>

@@ -162,6 +162,9 @@ export const ja_JP: typeof zh_CN = {
   SETUP_CONTINUE: "続行",
   FORCE_CLOSE: "強制終了",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE: "カスタムモニターリフレッシュレート (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "FPSが60未満に制限される場合（144Hzモニターで48FPSになるなど）、有効にしてモニターのリフレッシュレート（例：144）を入力してください。",

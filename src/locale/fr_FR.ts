@@ -165,6 +165,9 @@ export const fr_FR: typeof zh_CN = {
   SETUP_CONTINUE: "Continuer",
   FORCE_CLOSE: "Forcer la fermeture",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE:
     "Taux de rafraîchissement du moniteur personnalisé (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:

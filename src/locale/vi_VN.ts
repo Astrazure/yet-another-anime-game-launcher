@@ -160,6 +160,9 @@ export const vi_VN: typeof zh_CN = {
   SETUP_CONTINUE: "Tiếp tục",
   FORCE_CLOSE: "Buộc đóng",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE: "Tùy chỉnh tần số quét màn hình (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "Bật và nhập tần số quét màn hình của bạn (ví dụ: 144 cho màn hình 144Hz) nếu FPS bị giới hạn dưới 60.",

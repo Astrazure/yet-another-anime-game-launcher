@@ -1,4 +1,5 @@
 import { exec, log, resolve, writeFile } from "@utils";
+import { createSignal } from "solid-js";
 import { Wine, getCorrectWineBinary } from "../wine";
 
 /**
@@ -54,6 +55,11 @@ rm -f "$LIST"
 echo "patched=$patched removed=$removed"
 `;
 
+export type HapticsState = "idle" | "applied" | "no-device" | "failed";
+
+export const [hapticsState, setHapticsState] = createSignal<HapticsState>("idle");
+export const [hapticsDetail, setHapticsDetail] = createSignal("");
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | undefined> {
   return Promise.race([
     p,
@@ -69,7 +75,24 @@ export async function applyDualSenseHaptics(wine: Wine) {
     WINE_BIN: bin,
     WINEPREFIX_DIR: wine.prefix,
   });
-  await log(`DualSense haptics: ${stdOut.trim()}`);
+  const summary = stdOut.trim();
+  await log(`DualSense haptics: ${summary}`);
+
+  const m = summary.match(/patched=(\d+) removed=(\d+)/);
+  const patched = m ? Number(m[1]) : 0;
+  const removed = m ? Number(m[2]) : 0;
+  setHapticsDetail(m ? `patched=${patched} removed=${removed}` : summary);
+  setHapticsState(patched > 0 ? "applied" : "no-device");
+}
+
+/** 单独探一次状态（界面用），超时/失败都不抛 */
+export async function refreshHaptics(wine: Wine) {
+  try {
+    await withTimeout(applyDualSenseHaptics(wine), 20000);
+  } catch (e) {
+    await log(`DualSense haptics: refresh failed (${e})`);
+    setHapticsState("failed");
+  }
 }
 
 /** 启动前补一次，启动后再补几次；任何异常/超时都不阻塞游戏启动 */
@@ -78,6 +101,8 @@ export async function ensureDualSenseHaptics(wine: Wine) {
     await withTimeout(applyDualSenseHaptics(wine), 20000);
   } catch (e) {
     await log(`DualSense haptics: skipped (${e})`);
+    setHapticsState("failed");
+    setHapticsDetail(String(e));
   }
 
   for (const delay of [8000, 20000, 40000]) {

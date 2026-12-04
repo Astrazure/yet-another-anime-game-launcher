@@ -158,6 +158,9 @@ export const th_TH: typeof zh_CN = {
   SETUP_CONTINUE: "ดำเนินการต่อ",
   FORCE_CLOSE: "บังคับปิด",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE: "กำหนดอัตรารีเฟรชหน้าจอเอง (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "เปิดใช้งานและป้อนอัตรารีเฟรชของจอภาพ (เช่น 144 สำหรับหน้าจอ 144Hz) หาก FPS ของคุณถูกจำกัดไว้ต่ำกว่า 60",

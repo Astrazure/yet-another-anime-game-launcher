@@ -162,6 +162,9 @@ export const es_ES: typeof zh_CN = {
   SETUP_CONTINUE: "Continuar",
   FORCE_CLOSE: "Forzar cierre",
   FIX_AUDIO: "Restart Audio Service",
+  HAPTICS_OK: "Controller haptics: active",
+  HAPTICS_NO_DEVICE: "Controller haptics: no controller found",
+  HAPTICS_FAILED: "Controller haptics: not applied",
   SETTING_DXMT_MAX_FRAMERATE: "Tasa de refresco del monitor personalizada (Hz)",
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "Activa e introduce la tasa de refresco de tu monitor (p. ej., 144 para una pantalla de 144Hz) si tus FPS están limitados por debajo de 60.",
