@@ -91,19 +91,20 @@ const { IconIcns } = require("@shockpkg/icon-encoder");
     config
   );
   try {
-    if (includeSophon) await execa("./build-sophon.sh", { stdio: "inherit" });
-    await execa("pnpm", ["exec", "tsc"]); // do typecheck first
-    await execa("rm", ["-rf", "./.tmp"]);
-    await execa("pnpm", ["exec", "vite", "build"]);
+    if (includeSophon && !fs.existsSync(path.resolve(process.cwd(), "sidecar/sophon")))
+      await execa("./build-sophon.sh", { stdio: "inherit" });
+    await execa("npx", ["--no-install", "tsc"]); // do typecheck first
+    await rimraf(path.resolve(process.cwd(), ".tmp"));
+    await execa("npx", ["--no-install", "vite", "build"]);
     await execa("cp", ["./neutralino.js", "./dist/neutralino.js"]);
     // run neu build command
-    await execa("pnpm", ["exec", "neu", "build"]);
+    await execa("npx", ["--no-install", "neu", "build"]);
   } finally {
-    await execa("mv", [
-      "-f",
-      "neutralino.config.json.bak",
-      "neutralino.config.json",
-    ]);
+    await fs.move(
+      path.resolve(process.cwd(), "neutralino.config.json.bak"),
+      path.resolve(process.cwd(), "neutralino.config.json"),
+      { overwrite: true }
+    );
   }
 
   const appname = config.cli.binaryName;
@@ -193,6 +194,13 @@ const { IconIcns } = require("@shockpkg/icon-encoder");
       path.join(process.cwd(), config.modes.window.icon)
     );
     icns.addFromPng(iconFile, ["ic09"], raw);
+    const retinaIcon = path.join(
+      process.cwd(),
+      config.modes.window.icon.replace(/\.png$/, "@2x.png")
+    );
+    if (fs.existsSync(retinaIcon)) {
+      icns.addFromPng(await fs.readFile(retinaIcon), ["ic10"], raw);
+    }
     // icns.addFromPng(iconFile, ['ic07'], raw);
     // icns.addFromPng(iconFile, ['ic08'], raw);
     // icns.addFromPng(iconFile, ['ic04'], raw);
