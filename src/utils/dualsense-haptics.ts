@@ -52,6 +52,13 @@ while IFS='|' read -r st pkey; do
   patched=$((patched+1))
 done < "$LIST"
 rm -f "$LIST"
+
+# 注意：补丁脚本启动的 wineserver 会被接下来游戏的 wine 复用，导致垫片直接失败
+# （退出码 5、游戏日志空）。所以只在启动前这次调用后把 wineserver 清掉。
+if [ "$KILL_SERVER_AFTER" = "1" ]; then
+  "$(dirname "$BIN")/wineserver" -k >/dev/null 2>&1 || true
+fi
+
 echo "patched=$patched removed=$removed"
 `;
 
@@ -67,13 +74,17 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | undefined> {
   ]);
 }
 
-export async function applyDualSenseHaptics(wine: Wine) {
+export async function applyDualSenseHaptics(
+  wine: Wine,
+  options: { killServerAfter?: boolean } = {}
+) {
   const bin = await getCorrectWineBinary();
   const scriptPath = resolve("./yaagl-haptics.sh");
   await writeFile(scriptPath, SCRIPT);
   const { stdOut } = await exec(["sh", scriptPath], {
     WINE_BIN: bin,
     WINEPREFIX_DIR: wine.prefix,
+    KILL_SERVER_AFTER: options.killServerAfter ? "1" : "0",
   });
   const summary = stdOut.trim();
   await log(`DualSense haptics: ${summary}`);
@@ -88,7 +99,10 @@ export async function applyDualSenseHaptics(wine: Wine) {
 /** 单独探一次状态（界面用），超时/失败都不抛 */
 export async function refreshHaptics(wine: Wine) {
   try {
-    await withTimeout(applyDualSenseHaptics(wine), 20000);
+    await withTimeout(
+      applyDualSenseHaptics(wine, { killServerAfter: true }),
+      20000
+    );
   } catch (e) {
     await log(`DualSense haptics: refresh failed (${e})`);
     setHapticsState("failed");
@@ -98,7 +112,10 @@ export async function refreshHaptics(wine: Wine) {
 /** 启动前补一次，启动后再补几次；任何异常/超时都不阻塞游戏启动 */
 export async function ensureDualSenseHaptics(wine: Wine) {
   try {
-    await withTimeout(applyDualSenseHaptics(wine), 20000);
+    await withTimeout(
+      applyDualSenseHaptics(wine, { killServerAfter: true }),
+      20000
+    );
   } catch (e) {
     await log(`DualSense haptics: skipped (${e})`);
     setHapticsState("failed");
