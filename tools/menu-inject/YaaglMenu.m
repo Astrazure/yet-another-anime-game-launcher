@@ -91,6 +91,14 @@ static void installMenu(void) {
 }
 
 __attribute__((constructor)) static void yaagl_menu_init(void) {
+    // 注入变量会被子进程继承：wine 是 x86_64（Rosetta），加载这个库会直接崩。
+    // 所以先把它清掉，保证只有启动器自己带着它。
+    unsetenv("DYLD_INSERT_LIBRARIES");
+
+    // 只对 .app 主进程生效，wine / wineserver 之类的子进程直接放过
+    NSString *bundlePath = [[NSBundle mainBundle] bundlePath] ?: @"";
+    if (![bundlePath containsString:@".app"]) return;
+
     dispatch_async(dispatch_get_main_queue(), ^{
         installMenu();
     });
