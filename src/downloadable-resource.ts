@@ -136,8 +136,11 @@ export async function* checkAndDownloadJadeite(
 
 export const DXMT_FILES = ["d3d10core.dll", "d3d11.dll", "dxgi.dll"];
 
-// 654f547（2026-09）在 macOS 27 上创建 Metal 管线会崩，固定到 v0.80
-const DXMT_COMMIT = "v0.80";
+// 654f547（2026-09）在 macOS 27 上创建 Metal 管线会崩（3Shain/dxmt#265），
+// 该问题在 fb451568 修复；上游没有比 v0.80 更新的 Release，所以固定到
+// main@0060b56（2026-12-03）的 CI 构建，由本仓库 release 承载。
+// 解钉条件：上游发布包含 fb451568 的正式 Release。
+const DXMT_COMMIT = "0060b56";
 
 export function getDXMTArchitecture(wine: Wine) {
   return wine.attributes.architecture === "arm64" ? "aarch64" : "x86_64";
@@ -155,10 +158,10 @@ export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
 
   yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
   for await (const progress of aria2.doStreamingDownload({
-    uri: `https://github.com/3Shain/dxmt/releases/download/${tag}/${archiveName}`,
+    uri: `https://github.com/Astrazure/yet-another-anime-game-launcher/releases/download/${tag}/${archiveName}`,
     absDst: archivePath,
     checksum:
-      "sha-256=8f260e36b5739e68f3bad613381441385c4dc7b85b78ba8de653d5a6a264529d",
+      "sha-256=7df5ffca2cd100a8cf8f087281b55c30c5ac4c8b0a7212c2d292451d1d01d733",
   })) {
     yield [
       "setProgress",
