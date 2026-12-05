@@ -167,6 +167,8 @@ cd /d "${wine.toWinePath(gameDir)}"
 
     await ensureDualSenseHaptics(wine);
 
+    await mkdirp(join(yaaglDir, "dxmt-cache")).catch(() => undefined);
+
     // msync 要求 wineserver 与本进程模式一致；前面 wine 调用可能留下 esync 的 server
     if (config.msync) {
       await wine.killServer().catch(() => undefined);
@@ -186,6 +188,10 @@ cd /d "${wine.toWinePath(gameDir)}"
           ? {
               ...(config.msync ? { WINEMSYNC: "1" } : { WINEESYNC: "1" }),
               DXMT_LOG_PATH: yaaglDir,
+              // DXMT 默认把 shader 缓存写到 CWD 下的 dxmt/<exe>/，那个目录不存在，
+              // 于是 MTLBinaryArchive 初始化失败、每次启动都重新编译 shader。
+              // 指到一个确定存在且可写的绝对路径，缓存才能真正持久化。
+              DXMT_SHADER_CACHE_PATH: join(yaaglDir, "dxmt-cache"),
               ...(preferredMaxFrameRate > 0
                 ? {
                     DXMT_CONFIG: `d3d11.preferredMaxFrameRate=${preferredMaxFrameRate};`,
