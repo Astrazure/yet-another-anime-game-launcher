@@ -73,6 +73,7 @@ export const vi_VN: typeof zh_CN = {
   SETTING_DXVK_HUD_FPS: "Chỉ hiện FPS",
   SETTING_DXVK_HUD_ALL: "Hiện tất cả thông tin",
   SETTING_MTL_HUD: "Metal HUD",
+  SETTING_MSYNC: "Use msync (Mach port sync)",
   SETTING_RETINA: "Chế độ Retina",
   SETTING_LEFT_CMD: "Ánh xạ CMD trái sang CTRL",
   SETTING_TURN_OFF_AC_PATCH: "tắt bản vá AC",

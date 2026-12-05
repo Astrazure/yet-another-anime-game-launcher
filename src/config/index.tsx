@@ -37,6 +37,7 @@ import { Locale } from "../locale";
 import { getWineDistributions, Wine, WineDistribution } from "../wine";
 import { Config } from "./config-def";
 import { createMetalHUDConfig } from "./metal-hud";
+import { createMsyncConfig } from "./msync";
 import { createGameInstallDirConfig } from "./game-install-dir";
 import { createRetinaConfig } from "./retina";
 import { createLeftCmdConfig } from "./left-cmd";
@@ -157,6 +158,7 @@ export async function createConfiguration({
   const [D3D12] = await createD3D12({ locale, config, wine });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
+  const [MS] = await createMsyncConfig({ locale, config });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -445,6 +447,7 @@ export async function createConfiguration({
                         <Box {...cardStyle}>
                           <VStack spacing="$4" alignItems="stretch">
                             <MH />
+                            <MS />
                             <Divider />
                             <R />
                             <Divider />
@@ -669,6 +672,7 @@ export async function createInitialSetupConfiguration({
   });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
+  const [MS] = await createMsyncConfig({ locale, config });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -921,6 +925,7 @@ export async function createInitialSetupConfiguration({
                   <Box {...cardStyle}>
                     <VStack spacing="$4" alignItems="stretch">
                       <MH />
+                            <MS />
                       <Divider />
                       <R />
                       <Divider />

@@ -70,6 +70,7 @@ export const ru_RU: typeof zh_CN = {
   SETTING_DXVK_HUD_NONE: "Ничего",
   SETTING_DXVK_HUD_FPS: "Только FPS",
   SETTING_MTL_HUD: "Оверлей Metal",
+  SETTING_MSYNC: "Use msync (Mach port sync)",
   SETTING_DXVK_HUD_ALL: "Всё",
   SETTING_RETINA: "Режим Retina",
   SETTING_LEFT_CMD: "Назначить левый CMD как CTRL",

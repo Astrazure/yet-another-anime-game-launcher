@@ -71,6 +71,7 @@ export const th_TH: typeof zh_CN = {
   SETTING_DXVK_HUD_FPS: "แสดงเฉพาะ FPS",
   SETTING_DXVK_HUD_ALL: "แสดงทั้งหมด",
   SETTING_MTL_HUD: "Metal HUD",
+  SETTING_MSYNC: "Use msync (Mach port sync)",
   SETTING_RETINA: "โหมด Retina",
   SETTING_LEFT_CMD: "แมปปุ่ม CMD ซ้ายเป็น CTRL",
   SETTING_TURN_OFF_AC_PATCH: "ปิดการใช้งานแพตช์ AC",

@@ -73,6 +73,7 @@ export const de_DE: typeof zh_CN = {
   SETTING_DXVK_HUD_FPS: "Nur FPS",
   SETTING_DXVK_HUD_ALL: "Alles",
   SETTING_MTL_HUD: "Metal HUD",
+  SETTING_MSYNC: "Use msync (Mach port sync)",
   SETTING_RETINA: "Retina-Modus",
   SETTING_LEFT_CMD: "Linke CMD zu CTRL zuordnen",
   SETTING_TURN_OFF_AC_PATCH: "AC-Patch deaktivieren",
