@@ -167,6 +167,11 @@ cd /d "${wine.toWinePath(gameDir)}"
 
     await ensureDualSenseHaptics(wine);
 
+    // msync 要求 wineserver 与本进程模式一致；前面 wine 调用可能留下 esync 的 server
+    if (config.msync) {
+      await wine.killServer().catch(() => undefined);
+    }
+
     const preferredMaxFrameRate = await resolvePreferredMaxFrameRate(config);
     await wine.exec2(
       config.steamPatch ? "C:\\windows\\system32\\steam.exe" : "cmd",

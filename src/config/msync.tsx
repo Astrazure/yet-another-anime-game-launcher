@@ -18,9 +18,9 @@ export async function createMsyncConfig({
   locale: Locale;
 }) {
   try {
-    config.msync = (await getKey("config_msync")) == "true";
+    config.msync = (await getKey("config_msync")) != "false";
   } catch {
-    config.msync = false; // default: 保持 esync
+    config.msync = true; // default: msync（Mach 端口同步，比 esync 少一层开销）
   }
 
   const [value, setValue] = createSignal(config.msync);
