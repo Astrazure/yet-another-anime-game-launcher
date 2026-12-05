@@ -38,6 +38,7 @@ import { getWineDistributions, Wine, WineDistribution } from "../wine";
 import { Config } from "./config-def";
 import { createMetalHUDConfig } from "./metal-hud";
 import { createMsyncConfig } from "./msync";
+import { createShaderCacheConfig } from "./shader-cache";
 import { createGameInstallDirConfig } from "./game-install-dir";
 import { createRetinaConfig } from "./retina";
 import { createLeftCmdConfig } from "./left-cmd";
@@ -159,6 +160,7 @@ export async function createConfiguration({
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [MS] = await createMsyncConfig({ locale, config });
+  const [SC] = await createShaderCacheConfig({ locale });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -448,6 +450,7 @@ export async function createConfiguration({
                           <VStack spacing="$4" alignItems="stretch">
                             <MH />
                             <MS />
+                            <SC />
                             <Divider />
                             <R />
                             <Divider />
@@ -673,6 +676,7 @@ export async function createInitialSetupConfiguration({
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [MS] = await createMsyncConfig({ locale, config });
+  const [SC] = await createShaderCacheConfig({ locale });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -926,6 +930,7 @@ export async function createInitialSetupConfiguration({
                     <VStack spacing="$4" alignItems="stretch">
                       <MH />
                             <MS />
+                            <SC />
                       <Divider />
                       <R />
                       <Divider />
