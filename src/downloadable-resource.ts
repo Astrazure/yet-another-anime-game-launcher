@@ -136,7 +136,8 @@ export async function* checkAndDownloadJadeite(
 
 export const DXMT_FILES = ["d3d10core.dll", "d3d11.dll", "dxgi.dll"];
 
-const DXMT_COMMIT = "654f547ffab4e0c395ee368aad52bb4586b04576";
+// 654f547（2026-09）在 macOS 27 上创建 Metal 管线会崩，固定到 v0.80
+const DXMT_COMMIT = "v0.80";
 
 export function getDXMTArchitecture(wine: Wine) {
   return wine.attributes.architecture === "arm64" ? "aarch64" : "x86_64";
@@ -148,16 +149,16 @@ export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
   }
 
   const directory = resolve("./dxmt");
-  const tag = `dxmt-${DXMT_COMMIT.slice(0, 7)}`;
-  const archiveName = `dxmt-${DXMT_COMMIT}.zip`;
+  const tag = DXMT_COMMIT;
+  const archiveName = `dxmt-${DXMT_COMMIT}-builtin.tar.gz`;
   const archivePath = resolve(archiveName);
-  const tarPath = join(directory, `dxmt-${DXMT_COMMIT}.tar.gz`);
+
   yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
   for await (const progress of aria2.doStreamingDownload({
-    uri: `https://github.com/yaagl/anime-game-wine/releases/download/${tag}/${archiveName}`,
+    uri: `https://github.com/3Shain/dxmt/releases/download/${tag}/${archiveName}`,
     absDst: archivePath,
     checksum:
-      "sha-256=fbc0721fb72ebafd2bad0dbdd3d13a52056fd10c4a9a699cee2689363823255b",
+      "sha-256=8f260e36b5739e68f3bad613381441385c4dc7b85b78ba8de653d5a6a264529d",
   })) {
     yield [
       "setProgress",
@@ -175,9 +176,7 @@ export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
 
   await rmrf_dangerously(directory);
   await mkdirp(directory);
-  await exec(["unzip", "-oq", archivePath, "-d", directory]);
-  await exec(["tar", "-xzf", tarPath, "--strip-components=1", "-C", directory]);
-  await removeFile(tarPath);
+  await exec(["tar", "-xzf", archivePath, "--strip-components=1", "-C", directory]);
   await setKey("installed_dxmt_version", DXMT_COMMIT);
   await removeFile(archivePath);
 }
