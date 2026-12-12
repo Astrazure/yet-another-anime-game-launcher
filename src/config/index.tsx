@@ -39,6 +39,7 @@ import { Config } from "./config-def";
 import { createMetalHUDConfig } from "./metal-hud";
 import { createMsyncConfig } from "./msync";
 import { createShaderCacheConfig } from "./shader-cache";
+import { createAudioFixConfig } from "./audio-fix";
 import { createGameInstallDirConfig } from "./game-install-dir";
 import { createRetinaConfig } from "./retina";
 import { createLeftCmdConfig } from "./left-cmd";
@@ -161,6 +162,7 @@ export async function createConfiguration({
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [MS] = await createMsyncConfig({ locale, config });
   const [SC] = await createShaderCacheConfig({ locale });
+  const [AF] = await createAudioFixConfig({ locale });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -451,6 +453,7 @@ export async function createConfiguration({
                             <MH />
                             <MS />
                             <SC />
+                            <AF />
                             <Divider />
                             <R />
                             <Divider />
@@ -677,6 +680,7 @@ export async function createInitialSetupConfiguration({
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [MS] = await createMsyncConfig({ locale, config });
   const [SC] = await createShaderCacheConfig({ locale });
+  const [AF] = await createAudioFixConfig({ locale });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
   const [GCF] = await createGameControllerFixConfig({ locale, config });
@@ -931,6 +935,7 @@ export async function createInitialSetupConfiguration({
                       <MH />
                             <MS />
                             <SC />
+                            <AF />
                       <Divider />
                       <R />
                       <Divider />
