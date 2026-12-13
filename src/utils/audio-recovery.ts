@@ -1,23 +1,32 @@
 import { exec, log, rawString } from "@utils";
 
 /**
- * 游戏内音频切换的快速恢复。
+ * 重启 macOS 的 CoreAudio 服务。
  *
- * 背景：Wine 的 winecoreaudio 只在进程启动时枚举一次设备。耳机断连、切换输出
- * 设备之后，Wine 仍然抓着那个已经失效的设备号，游戏就会永久静音
- * （表现为游戏里没声音，但系统其它 App 正常）。
+ * 为什么有用：Wine 把设备名固定映射到注册表里的 GUID，并在启动时记住设备 ID。
+ * 耳机断连/切换输出设备后，那个 ID 失效但 Wine 不肯换 → 游戏永久静音。
+ * coreaudiod 重启会让所有设备重新枚举、重新编号，Wine 下一次操作失败后
+ * 会按设备名重建 AudioUnit，从而重新连上（2026-11-22 实测恢复，设备 id 110→111）。
  *
- * 唯一不需要退出游戏的办法是把 macOS 的 CoreAudio 服务重启，让所有设备重新
- * 编号，Wine 才会重新识别。代价是音频会有一两秒中断，但不会丢游戏进度。
+ * 注意：必须真正执行成功才有效。osascript 需要管理员授权，密码框被取消
+ * （游戏窗口抢焦点时很常见）会返回 -128，此时什么都没发生——所以要把
+ * 失败原因写进日志，否则界面只会"闪一下"。
  */
 export async function restartAudioService() {
   await log("audio recovery: restarting coreaudiod");
-  await exec([
-    "osascript",
-    "-e",
-    rawString(
-      `do shell script "killall coreaudiod" with administrator privileges`
-    ),
-  ]);
-  await log("audio recovery: coreaudiod restarted");
+  try {
+    const { stdOut, stdErr } = await exec([
+      "osascript",
+      "-e",
+      rawString(
+        `do shell script "killall coreaudiod" with administrator privileges`
+      ),
+    ]);
+    await log(
+      `audio recovery: coreaudiod restarted (stdout=${stdOut.trim()} stderr=${stdErr.trim()})`
+    );
+  } catch (e: unknown) {
+    await log(`audio recovery: FAILED (${e})`);
+    throw e;
+  }
 }
